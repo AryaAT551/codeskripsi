@@ -17,6 +17,7 @@ def apply_clahe_to_roi_frame(
     if not input_path.exists():
         print(f"Folder tidak ditemukan: {input_path.resolve()}")
         return
+    
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid_size)
     valid_extensions = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff')
     image_files = [f for f in input_path.rglob('*') if f.suffix.lower() in valid_extensions]

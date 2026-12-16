@@ -152,8 +152,13 @@ def plot_combined_bar_chart(clahe_results, bilateral_results, output_file):
     ax.set_ylabel('PSNR (dB)', fontsize=11, fontweight='bold')
     ax.set_xlabel('Frame', fontsize=11, fontweight='bold')
     ax.set_title('Perbandingan Nilai PSNR Per Frame: CLAHE dan Bilateral Filter', fontsize=13, fontweight='bold', pad=15)
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"F{i+1}" for i in range(len(common_files))], rotation=0)
+    
+    # Mengatur sumbu X agar tampil per rentang (0, 10, 20, 30, dst.)
+    step = 10
+    ticks = np.arange(0, len(common_files) + 1, step)
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([str(t) for t in ticks], rotation=0)
+    
     ax.legend(loc='upper right')
     ax.grid(axis='y', linestyle=':', alpha=0.6)
     

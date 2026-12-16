@@ -25,7 +25,7 @@ def extract_frames():
         video_output_folder = os.path.join(output_base_folder, video_name)
 
         os.makedirs(video_output_folder, exist_ok=True)
-
+        
         try:
             metadata = cr.read_metadata(video_path)
             _, images, _ = cr.read(
