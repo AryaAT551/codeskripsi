@@ -11,8 +11,8 @@ def calculate_entropy(image):
     ENT(i) = - sum_{l=0}^{L-1} I(l) * log2(I(l))
     
     di mana:
-- L   : 256 (tingkat keabuan 0-255)
-- I(l): probabilitas kemunculan intensitas l (p)
+    - L   : 256 (tingkat keabuan 0-255)
+    - I(l): probabilitas kemunculan intensitas l (p)
     """
     if image is None:
         return 0.0
@@ -35,7 +35,10 @@ def calculate_entropy(image):
 def get_sorted_images(folder_path):
     if not os.path.exists(folder_path):
         return []
-    valid_exts = ('*.png', '*.jpg', '*.jpeg', '*.bmp', '*.JPG', '*.PNG')
+    valid_exts = (
+        '*.tif', '*.tiff', '*.TIF', '*.TIFF',
+        '*.png', '*.jpg', '*.jpeg', '*.bmp', '*.JPG', '*.PNG'
+    )
     files = []
     
     for root, _, _ in os.walk(folder_path):
@@ -91,36 +94,46 @@ def plot_combined_bar_chart(clahe_results, bilateral_results, output_file):
         print("Tidak ada nama frame yang sama untuk grafik perbandingan.")
         return
 
-    clahe_vals = [clahe_results[f] for f in common_files]
-    bilateral_vals = [bilateral_results[f] for f in common_files]
-    
-    x = np.arange(len(common_files))
-    width = 0.35
-    
-    fig, ax = plt.subplots(figsize=(12, 6))
-    ax.bar(x - width/2, clahe_vals, width, label='CLAHE', color='#1f77b4')
-    ax.bar(x + width/2, bilateral_vals, width, label='Bilateral Filter', color='#ff7f0e')
+    clahe_vals = np.array([clahe_results[f] for f in common_files], dtype=float)
+    bilateral_vals = np.array([bilateral_results[f] for f in common_files], dtype=float)
     
     avg_clahe = np.mean(clahe_vals)
     avg_bilateral = np.mean(bilateral_vals)
     
-    ax.axhline(y=avg_clahe, color='#1f77b4', linestyle='--', alpha=0.8, 
+    x = np.arange(len(common_files))
+    width = 0.85
+    
+    fig, ax = plt.subplots(figsize=(13, 6))
+    
+    # Stacked Bar Chart dengan warna lebih lembut agar garis rata-rata menonjol
+    ax.bar(x, clahe_vals, width, label='CLAHE',
+           color='#63B3ED', alpha=0.75, linewidth=0, zorder=2)
+    ax.bar(x, bilateral_vals, width, bottom=clahe_vals, label='Bilateral Filter',
+           color='#F6AD55', alpha=0.75, linewidth=0, zorder=2)
+    
+    # Garis rata-rata CLAHE (efek outline putih agar tidak tenggelam di warna batang)
+    ax.axhline(y=avg_clahe, color='white', linestyle='-', linewidth=3.2, zorder=4)
+    ax.axhline(y=avg_clahe, color='#1A365D', linestyle='--', linewidth=1.8, zorder=5,
                label=f'Rata-rata CLAHE ({avg_clahe:.2f})')
-    ax.axhline(y=avg_bilateral, color='#ff7f0e', linestyle='--', alpha=0.8, 
-               label=f'Rata-rata Bilateral ({avg_bilateral:.2f})')
     
-    ax.set_ylabel('Entropy', fontsize=11, fontweight='bold')
+    # Garis rata-rata Bilateral Filter (efek outline putih agar tidak tenggelam di warna batang)
+    ax.axhline(y=avg_bilateral, color='white', linestyle='-', linewidth=3.2, zorder=4)
+    ax.axhline(y=avg_bilateral, color='#C53030', linestyle='--', linewidth=1.8, zorder=5,
+               label=f'Rata-rata Bilateral Filter ({avg_bilateral:.2f})')
+    
+    ax.set_ylabel('Entropy (bits)', fontsize=11, fontweight='bold')
     ax.set_xlabel('Frame', fontsize=11, fontweight='bold')
-    ax.set_title('Perbandingan Nilai Entropy Per Frame: CLAHE vs Bilateral Filter', fontsize=13, fontweight='bold', pad=15)
+    ax.set_title('Perbandingan Nilai Entropy Per Frame: CLAHE vs Bilateral Filter',
+                 fontsize=13, fontweight='bold', pad=15)
     
-    # Mengatur sumbu X agar tampil per rentang (0, 10, 20, 30, dst.)
+    ax.set_xlim(-1, len(common_files))
     step = 10
     ticks = np.arange(0, len(common_files) + 1, step)
     ax.set_xticks(ticks)
     ax.set_xticklabels([str(t) for t in ticks], rotation=0)
     
-    ax.legend(loc='upper right')
-    ax.grid(axis='y', linestyle=':', alpha=0.6)
+    ax.legend(loc='upper right', frameon=True)
+    ax.grid(axis='y', linestyle=':', alpha=0.5, zorder=1)
     
     plt.tight_layout()
     plt.savefig(output_file, dpi=300)

@@ -82,7 +82,10 @@ def calculate_entropy(image):
 def get_sorted_images(folder_path):
     if not os.path.exists(folder_path):
         return []
-    valid_exts = ('*.png', '*.jpg', '*.jpeg', '*.bmp', '*.JPG', '*.PNG')
+    valid_exts = (
+        '*.tif', '*.tiff', '*.TIF', '*.TIFF',
+        '*.png', '*.jpg', '*.jpeg', '*.bmp', '*.JPG', '*.PNG'
+    )
     files = []
     for root, _, _ in os.walk(folder_path):
         for ext in valid_exts:
@@ -116,26 +119,36 @@ def plot_multi_bar_chart(series_dict, title, ylabel, unit_suffix, output_file):
     first_key = next(iter(series_dict))
     common_files = sorted(list(series_dict[first_key][0].keys()))
     n_frames = len(common_files)
-    n_series = len(series_dict)
+
+    if n_frames == 0:
+        print(f"Tidak ada frame untuk grafik: {title}")
+        return
 
     x = np.arange(n_frames)
-    total_width = 0.85
-    bar_width = total_width / n_series
+    width = 0.85
+    bottom_vals = np.zeros(n_frames, dtype=float)
 
-    fig, ax = plt.subplots(figsize=(12, 6.5))
+    fig, ax = plt.subplots(figsize=(13, 6.5))
 
-    for idx, (label, (res_dict, color)) in enumerate(series_dict.items()):
-        vals = [res_dict[f] for f in common_files]
+    for label, (res_dict, bar_color, line_color, line_style) in series_dict.items():
+        vals = np.array([res_dict[f] for f in common_files], dtype=float)
         avg_val = np.mean(vals)
-        offset = (idx - (n_series - 1) / 2.0) * bar_width
 
-        ax.bar(x + offset, vals, bar_width, label=f"Batang {label}", color=color, alpha=0.88)
+        # Stacked Bar Chart (warna pastel/lembut agar tidak mencolok)
+        ax.bar(
+            x, vals, width, bottom=bottom_vals,
+            label=f"Batang {label}", color=bar_color, alpha=0.70, linewidth=0, zorder=2
+        )
+        bottom_vals += vals
+
+        # Garis rata-rata (warna gelap kontras + outline putih + gaya garis berbeda)
+        ax.axhline(y=avg_val, color='white', linestyle='-', linewidth=3.4, zorder=4)
         ax.axhline(
             y=avg_val,
-            color=color,
-            linestyle='--',
-            linewidth=1.5,
-            alpha=0.95,
+            color=line_color,
+            linestyle=line_style,
+            linewidth=1.8,
+            zorder=5,
             label=f"Rata-rata {label} ({avg_val:.2f}{unit_suffix})"
         )
 
@@ -143,6 +156,7 @@ def plot_multi_bar_chart(series_dict, title, ylabel, unit_suffix, output_file):
     ax.set_xlabel('Frame', fontsize=11, fontweight='bold')
     ax.set_title(title, fontsize=13, fontweight='bold', pad=48)
 
+    ax.set_xlim(-1, n_frames)
     ticks = np.arange(0, n_frames + 1, 10)
     ax.set_xticks(ticks)
     ax.set_xticklabels([str(t) for t in ticks], rotation=0)
@@ -154,7 +168,7 @@ def plot_multi_bar_chart(series_dict, title, ylabel, unit_suffix, output_file):
         fontsize=8.5,
         frameon=True
     )
-    ax.grid(axis='y', linestyle=':', alpha=0.6)
+    ax.grid(axis='y', linestyle=':', alpha=0.5, zorder=1)
 
     plt.tight_layout()
     plt.savefig(output_file, dpi=300)
@@ -175,16 +189,17 @@ if __name__ == "__main__":
     images = [(os.path.basename(f), cv2.imread(f, cv2.IMREAD_GRAYSCALE)) for f in ref_files]
     images = [(fname, img) for fname, img in images if img is not None]
 
+    # (label, clipLimit, warna_batang_soft, warna_garis_kontras, gaya_garis)
     clahe_configs = [
-        ("clipLimit = 1.0", 1.0, "#2a9d8f"),
-        ("clipLimit = 2.0", 2.0, "#1f77b4"),
-        ("clipLimit = 4.0", 4.0, "#d62828"),
+        ("clipLimit = 1.0", 1.0, "#81E6D9", "#1A365D", "--"),   # Batang Mint, Garis Biru Dongker
+        ("clipLimit = 2.0", 2.0, "#63B3ED", "#6B46C1", "-."),   # Batang Biru Muda, Garis Ungu Tua
+        ("clipLimit = 4.0", 4.0, "#FBD38D", "#9B2C2C", ":"),    # Batang Oranye Muda, Garis Merah Marun
     ]
 
     clahe_psnr_series = {}
     clahe_entropy_series = {}
 
-    for label, clip_val, color in clahe_configs:
+    for label, clip_val, bar_color, line_color, line_style in clahe_configs:
         clahe = cv2.createCLAHE(clipLimit=clip_val, tileGridSize=(8, 8))
         psnr_res = {}
         ent_res = {}
@@ -194,8 +209,8 @@ if __name__ == "__main__":
             psnr_res[fname] = calculate_psnr(img, proc)
             ent_res[fname] = calculate_entropy(proc)
 
-        clahe_psnr_series[label] = (psnr_res, color)
-        clahe_entropy_series[label] = (ent_res, color)
+        clahe_psnr_series[label] = (psnr_res, bar_color, line_color, line_style)
+        clahe_entropy_series[label] = (ent_res, bar_color, line_color, line_style)
 
         save_txt_report(str(out_txt_dir), f"CLAHE_{label}", "PSNR", "dB", psnr_res)
         save_txt_report(str(out_txt_dir), f"CLAHE_{label}", "Entropy", "bits", ent_res)
@@ -217,16 +232,17 @@ if __name__ == "__main__":
         str(out_root / "2_grafik_entropy_clahe.png")
     )
 
+    # (label, sigmaColor, warna_batang_soft, warna_garis_kontras, gaya_garis)
     bilateral_configs = [
-        ("sigmaColor = 15.0", 15.0, "#2a9d8f"),
-        ("sigmaColor = 30.0", 30.0, "#ff7f0e"),
-        ("sigmaColor = 60.0", 60.0, "#d62828"),
+        ("sigmaColor = 15.0", 15.0, "#9AE6B4", "#1A365D", "--"), # Batang Hijau Soft, Garis Biru Dongker
+        ("sigmaColor = 30.0", 30.0, "#90CDF4", "#6B46C1", "-."), # Batang Biru Soft, Garis Ungu Tua
+        ("sigmaColor = 60.0", 60.0, "#FEB2B2", "#9C4221", ":"),  # Batang Merah Soft, Garis Cokelat Tua
     ]
 
     bilat_psnr_series = {}
     bilat_entropy_series = {}
 
-    for label, sr_val, color in bilateral_configs:
+    for label, sr_val, bar_color, line_color, line_style in bilateral_configs:
         psnr_res = {}
         ent_res = {}
 
@@ -235,8 +251,8 @@ if __name__ == "__main__":
             psnr_res[fname] = calculate_psnr(img, proc)
             ent_res[fname] = calculate_entropy(proc)
 
-        bilat_psnr_series[label] = (psnr_res, color)
-        bilat_entropy_series[label] = (ent_res, color)
+        bilat_psnr_series[label] = (psnr_res, bar_color, line_color, line_style)
+        bilat_entropy_series[label] = (ent_res, bar_color, line_color, line_style)
 
         save_txt_report(str(out_txt_dir), f"Bilateral_{label}", "PSNR", "dB", psnr_res)
         save_txt_report(str(out_txt_dir), f"Bilateral_{label}", "Entropy", "bits", ent_res)

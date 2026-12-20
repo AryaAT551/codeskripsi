@@ -58,13 +58,14 @@ def process_bilateral_pipeline(input_dir: Path, output_dir: Path):
     if not input_path.exists():
         print(f"Folder sumber tidak ditemukan: {input_path.resolve()}")
         return
-    valid_extensions = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff')
+    # [TAMBAHAN] Fokus hanya mengambil file TIFF
+    valid_extensions = ('.tif', '.tiff')
     image_files = [f for f in input_path.rglob('*') if f.suffix.lower() in valid_extensions]
     
     if not image_files:
-        print(f"Tidak ada gambar ditemukan di: {input_path.resolve()}")
+        print(f"Tidak ada file TIFF ditemukan di: {input_path.resolve()}")
         return
-    print(f"Menemukan {len(image_files)} gambar di '{input_path.resolve()}'. Memulai Bilateral Filter...")
+    print(f"Menemukan {len(image_files)} file TIFF di '{input_path.resolve()}'. Memulai Bilateral Filter...")
 
     for img_file in sorted(image_files):
         img = cv2.imread(str(img_file), cv2.IMREAD_GRAYSCALE)
@@ -73,10 +74,11 @@ def process_bilateral_pipeline(input_dir: Path, output_dir: Path):
             continue
         filtered_img = improved_bilateral_filter(img, d=5, sigma_s=3.0, sigma_r=30.0)
         relative_path = img_file.relative_to(input_path)
-        save_file_path = output_path / relative_path
+        # [TAMBAHAN] Pastikan output disimpan sebagai .tiff
+        save_file_path = (output_path / relative_path).with_suffix('.tiff')
         save_file_path.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(save_file_path), filtered_img)
-    print(f"Selesai! Hasil Bilateral Filter disimpan di: {output_path.resolve()}")
+    print(f"Selesai! Hasil Bilateral Filter (TIFF) disimpan di: {output_path.resolve()}")
 
 if __name__ == "__main__":
     roi_folder = BASE_DIR / "dataset" / "roi_frames"
