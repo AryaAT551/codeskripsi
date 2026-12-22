@@ -1,7 +1,7 @@
 import os
 import glob
 import cv2
-import numpy as np  # [TAMBAHAN]
+import numpy as np  
 import cinereader as cr
 
 
@@ -65,7 +65,6 @@ def extract_frames():
             else:
                 frame_to_save = frame
 
-            # [TAMBAHAN] Normalisasi ke 8-bit (0-255) agar TIFF tidak terlihat hitam di Windows Photos
             if frame_to_save.dtype != np.uint8:
                 frame_to_save = cv2.normalize(
                     frame_to_save, None, 0, 255, cv2.NORM_MINMAX
@@ -77,7 +76,6 @@ def extract_frames():
             )
             current_dimension = (post_width, post_height, post_channels)
 
-            # Tentukan keterangan format TIFF yang disimpan
             if post_channels == 1:
                 saved_format_info = "Grayscale (1 Kanal)"
             elif post_channels == 3:
@@ -100,7 +98,6 @@ def extract_frames():
                     f"{post_width} x {post_height}, kanal = {post_channels}"
                 )
 
-            # Simpan dengan ekstensi .tiff
             frame_name = f"frame_{frame_count:04d}.tiff"
             frame_path = os.path.join(video_output_folder, frame_name)
 

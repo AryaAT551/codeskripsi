@@ -58,7 +58,6 @@ def process_bilateral_pipeline(input_dir: Path, output_dir: Path):
     if not input_path.exists():
         print(f"Folder sumber tidak ditemukan: {input_path.resolve()}")
         return
-    # [TAMBAHAN] Fokus hanya mengambil file TIFF
     valid_extensions = ('.tif', '.tiff')
     image_files = [f for f in input_path.rglob('*') if f.suffix.lower() in valid_extensions]
     
@@ -74,7 +73,6 @@ def process_bilateral_pipeline(input_dir: Path, output_dir: Path):
             continue
         filtered_img = improved_bilateral_filter(img, d=5, sigma_s=3.0, sigma_r=30.0)
         relative_path = img_file.relative_to(input_path)
-        # [TAMBAHAN] Pastikan output disimpan sebagai .tiff
         save_file_path = (output_path / relative_path).with_suffix('.tiff')
         save_file_path.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(save_file_path), filtered_img)

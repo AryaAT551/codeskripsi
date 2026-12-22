@@ -5,7 +5,6 @@ from pathlib import Path
 
 
 def process_otsu_clean(image_path, output_dir, C0=0.6, alpha_A0=1.2):
-    # Langsung baca sebagai grayscale agar aman untuk file .tif / .tiff
     gray = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
     if gray is None:
         print(f"Gagal membaca file: {image_path}")
@@ -56,7 +55,6 @@ def run_batch_processing():
     output_bilateral.mkdir(parents=True, exist_ok=True)
     output_clahe.mkdir(parents=True, exist_ok=True)
 
-    # Prioritas ekstensi TIFF (.tif / .tiff) dan tetap mendukung format gambar umum
     valid_extensions = ('.tif', '.tiff', '.png', '.jpg', '.jpeg', '.bmp')
 
     print("Memproses Otsu Tanpa Gumpalan untuk HASIL BILATERAL...")

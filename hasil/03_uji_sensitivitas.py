@@ -134,14 +134,12 @@ def plot_multi_bar_chart(series_dict, title, ylabel, unit_suffix, output_file):
         vals = np.array([res_dict[f] for f in common_files], dtype=float)
         avg_val = np.mean(vals)
 
-        # Stacked Bar Chart (warna pastel/lembut agar tidak mencolok)
         ax.bar(
             x, vals, width, bottom=bottom_vals,
             label=f"Batang {label}", color=bar_color, alpha=0.70, linewidth=0, zorder=2
         )
         bottom_vals += vals
 
-        # Garis rata-rata (warna gelap kontras + outline putih + gaya garis berbeda)
         ax.axhline(y=avg_val, color='white', linestyle='-', linewidth=3.4, zorder=4)
         ax.axhline(
             y=avg_val,
@@ -189,11 +187,10 @@ if __name__ == "__main__":
     images = [(os.path.basename(f), cv2.imread(f, cv2.IMREAD_GRAYSCALE)) for f in ref_files]
     images = [(fname, img) for fname, img in images if img is not None]
 
-    # (label, clipLimit, warna_batang_soft, warna_garis_kontras, gaya_garis)
     clahe_configs = [
-        ("clipLimit = 1.0", 1.0, "#81E6D9", "#1A365D", "--"),   # Batang Mint, Garis Biru Dongker
-        ("clipLimit = 2.0", 2.0, "#63B3ED", "#6B46C1", "-."),   # Batang Biru Muda, Garis Ungu Tua
-        ("clipLimit = 4.0", 4.0, "#FBD38D", "#9B2C2C", ":"),    # Batang Oranye Muda, Garis Merah Marun
+        ("clipLimit = 1.0", 1.0, "#81E6D9", "#1A365D", "--"),  
+        ("clipLimit = 2.0", 2.0, "#63B3ED", "#6B46C1", "-."),   
+        ("clipLimit = 4.0", 4.0, "#FBD38D", "#9B2C2C", ":"),    
     ]
 
     clahe_psnr_series = {}
@@ -232,11 +229,10 @@ if __name__ == "__main__":
         str(out_root / "2_grafik_entropy_clahe.png")
     )
 
-    # (label, sigmaColor, warna_batang_soft, warna_garis_kontras, gaya_garis)
     bilateral_configs = [
-        ("sigmaColor = 15.0", 15.0, "#9AE6B4", "#1A365D", "--"), # Batang Hijau Soft, Garis Biru Dongker
-        ("sigmaColor = 30.0", 30.0, "#90CDF4", "#6B46C1", "-."), # Batang Biru Soft, Garis Ungu Tua
-        ("sigmaColor = 60.0", 60.0, "#FEB2B2", "#9C4221", ":"),  # Batang Merah Soft, Garis Cokelat Tua
+        ("sigmaColor = 15.0", 15.0, "#9AE6B4", "#1A365D", "--"), 
+        ("sigmaColor = 30.0", 30.0, "#90CDF4", "#6B46C1", "-."), 
+        ("sigmaColor = 60.0", 60.0, "#FEB2B2", "#9C4221", ":"),  
     ]
 
     bilat_psnr_series = {}

@@ -30,12 +30,10 @@ def calculate_psnr(image_ref, image_proc):
     mse = calculate_mse(image_ref, image_proc)
     
     if mse == 0:
-        return float('inf')  # Citra identik (tanpa noise/perbedaan)
+        return float('inf') 
     
-    # Mengambil nilai piksel maksimum aktual dari citra referensi y(i,j) sesuai rumus proposal
     max_y = float(np.max(image_ref))
     
-    # Penanganan jika seluruh citra referensi bernilai 0 (hitam pekat)
     if max_y == 0:
         return 0.0
         
@@ -69,7 +67,6 @@ def evaluate_psnr(ref_dir, proc_dir):
     ref_dict = {os.path.basename(f): f for f in ref_files}
     results = {}
 
-    # Evaluasi berdasarkan nama file yang cocok
     for proc_path in proc_files:
         fname = os.path.basename(proc_path)
         
@@ -85,7 +82,6 @@ def evaluate_psnr(ref_dir, proc_dir):
                 psnr_val = calculate_psnr(img_ref, img_proc)
                 results[fname] = psnr_val
 
-    # Fallback: Evaluasi berdasarkan urutan indeks file jika nama file tidak cocok
     if not results:
         min_len = min(len(ref_files), len(proc_files))
         for i in range(min_len):
@@ -145,18 +141,15 @@ def plot_combined_bar_chart(clahe_results, bilateral_results, output_file):
     
     fig, ax = plt.subplots(figsize=(13, 6))
     
-    # Stacked Bar Chart dengan warna lebih lembut agar garis rata-rata menonjol
     ax.bar(x, clahe_vals, width, label='CLAHE',
            color='#63B3ED', alpha=0.75, linewidth=0, zorder=2)
     ax.bar(x, bilateral_vals, width, bottom=clahe_vals, label='Bilateral Filter',
            color='#F6AD55', alpha=0.75, linewidth=0, zorder=2)
     
-    # Garis rata-rata CLAHE (efek outline putih agar tidak tenggelam di warna batang)
     ax.axhline(y=avg_clahe, color='white', linestyle='-', linewidth=3.2, zorder=4)
     ax.axhline(y=avg_clahe, color='#1A365D', linestyle='--', linewidth=1.8, zorder=5,
                label=f'Rata-rata CLAHE ({avg_clahe:.2f} dB)')
     
-    # Garis rata-rata Bilateral Filter (efek outline putih agar tidak tenggelam di warna batang)
     ax.axhline(y=avg_bilateral, color='white', linestyle='-', linewidth=3.2, zorder=4)
     ax.axhline(y=avg_bilateral, color='#C53030', linestyle='--', linewidth=1.8, zorder=5,
                label=f'Rata-rata Bilateral Filter ({avg_bilateral:.2f} dB)')
@@ -198,22 +191,18 @@ if __name__ == "__main__":
     print(f"Folder Hasil CLAHE      : {clahe_dir}")
     print(f"Folder Hasil Bilateral  : {bilateral_dir}")
 
-    # Process CLAHE
     clahe_results = evaluate_psnr(ref_dir, clahe_dir)
     print(f"Frame CLAHE terproses     : {len(clahe_results)}")
 
-    # Process Bilateral
     bilateral_results = evaluate_psnr(ref_dir, bilateral_dir)
     print(f"Frame Bilateral terproses : {len(bilateral_results)}")
 
-    # Save Reports
     if clahe_results:
         save_txt_report(out_psnr_clahe, "CLAHE", clahe_results)
         
     if bilateral_results:
         save_txt_report(out_psnr_bilateral, "Bilateral", bilateral_results)
 
-    # Save Combined Plot
     if clahe_results and bilateral_results:
         chart_combined_path = os.path.join(out_psnr_root, "grafik perbandingan psnr batang.png")
         plot_combined_bar_chart(clahe_results, bilateral_results, chart_combined_path)

@@ -17,17 +17,13 @@ def calculate_entropy(image):
     if image is None:
         return 0.0
 
-    # Menghitung histogram untuk L = 256 tingkat keabuan (0 hingga 255)
     hist, _ = np.histogram(image.ravel(), bins=256, range=(0, 256))
     total_pixels = image.size
     
-    # I(l) = Probabilitas kemunculan piksel dengan intensitas l
     i_l = hist / float(total_pixels)
     
-    # Hanya mengambil probabilitas > 0 untuk menghindari log2(0)
     i_l = i_l[i_l > 0]
     
-    # Menghitung ENT(i) = - sum( I(l) * log2(I(l)) )
     entropy = -np.sum(i_l * np.log2(i_l))
     return float(entropy)
 
@@ -105,18 +101,15 @@ def plot_combined_bar_chart(clahe_results, bilateral_results, output_file):
     
     fig, ax = plt.subplots(figsize=(13, 6))
     
-    # Stacked Bar Chart dengan warna lebih lembut agar garis rata-rata menonjol
     ax.bar(x, clahe_vals, width, label='CLAHE',
            color='#63B3ED', alpha=0.75, linewidth=0, zorder=2)
     ax.bar(x, bilateral_vals, width, bottom=clahe_vals, label='Bilateral Filter',
            color='#F6AD55', alpha=0.75, linewidth=0, zorder=2)
     
-    # Garis rata-rata CLAHE (efek outline putih agar tidak tenggelam di warna batang)
     ax.axhline(y=avg_clahe, color='white', linestyle='-', linewidth=3.2, zorder=4)
     ax.axhline(y=avg_clahe, color='#1A365D', linestyle='--', linewidth=1.8, zorder=5,
                label=f'Rata-rata CLAHE ({avg_clahe:.2f})')
     
-    # Garis rata-rata Bilateral Filter (efek outline putih agar tidak tenggelam di warna batang)
     ax.axhline(y=avg_bilateral, color='white', linestyle='-', linewidth=3.2, zorder=4)
     ax.axhline(y=avg_bilateral, color='#C53030', linestyle='--', linewidth=1.8, zorder=5,
                label=f'Rata-rata Bilateral Filter ({avg_bilateral:.2f})')

@@ -13,7 +13,6 @@ def detect_color_format(img: np.ndarray) -> str:
 
     if img.ndim == 3 and img.shape[2] >= 3:
         b, g, r = img[:, :, 0], img[:, :, 1], img[:, :, 2]
-        # Menangkap citra grayscale yang tersimpan dalam format 3 channel
         if np.array_equal(b, g) and np.array_equal(g, r):
             return "Grayscale (3-channel)"
         return "RGB"
@@ -28,7 +27,6 @@ def process_roi_for_dataset():
     output_folder.mkdir(parents=True, exist_ok=True)
     print(f"Memeriksa seluruh isi folder di: {input_folder}")
 
-    # Hanya mengambil file TIFF
     valid_extensions = {'.tif', '.tiff'}
     image_paths = [
         f for f in input_folder.rglob('*')
@@ -45,7 +43,6 @@ def process_roi_for_dataset():
     format_counts = {"Grayscale": 0, "RGB": 0, "Lainnya": 0}
 
     for img_path in image_paths:
-        # IMREAD_UNCHANGED menjaga jumlah channel asli file
         img = cv2.imread(str(img_path), cv2.IMREAD_UNCHANGED)
 
         if img is None:
@@ -60,18 +57,15 @@ def process_roi_for_dataset():
         else:
             format_counts["Lainnya"] += 1
 
-        # Crop ROI (tetap sama persis seperti kode awal)
         h, w = img.shape[:2]
         crop_w = int(w * CROP_RATIO)
         roi_center = img[0:h, crop_w : w - crop_w]
 
-        # Pastikan hasil akhir berformat Grayscale (1 channel)
         if roi_center.ndim == 3 and roi_center.shape[2] >= 3:
             roi_center = cv2.cvtColor(roi_center, cv2.COLOR_BGR2GRAY)
         elif roi_center.ndim == 3 and roi_center.shape[2] == 1:
             roi_center = roi_center.squeeze(axis=2)
 
-        # [TAMBAHAN] Normalisasi ke 8-bit (0-255) agar TIFF tidak hitam jika inputnya bukan uint8
         if roi_center.dtype != np.uint8:
             roi_center = cv2.normalize(
                 roi_center, None, 0, 255, cv2.NORM_MINMAX
